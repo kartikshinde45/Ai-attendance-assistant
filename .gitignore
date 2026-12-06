@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Django
+db.sqlite3
+
+# IDE
+.vscode/
+
+# Environment variables
+.env
+
+# Node modules
+node_modules/
+
+# Generated files
+dist/
+build/
