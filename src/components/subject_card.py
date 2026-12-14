@@ -1,6 +1,7 @@
 
 import streamlit as st
 import html
+import textwrap
 
 
 def subject_card(name, code, section, stats=None, footer_callback=None):
@@ -59,6 +60,10 @@ def subject_card(name, code, section, stats=None, footer_callback=None):
 
     card_html += "</div>"
 
+    # Remove unwanted indentation
+    card_html = textwrap.dedent(card_html).strip()
+
+    # Render HTML
     st.markdown(card_html, unsafe_allow_html=True)
 
     if footer_callback:

@@ -1,72 +1,53 @@
 
 import streamlit as st
 
-
 # ------------------------------------------------------------
-# CLASSICAL PALETTE
+# CLASSICAL PALETTE (theme unchanged)
+#   Parchment  #F5F0E6   page background
+#   Ivory      #FBF8F1   card surface
+#   Navy       #1F2A44   primary button
+#   Burgundy   #6B1E2E   secondary button
+#   Antique    #A8883A   gold borders
+#   Black      #000000   all text (headings + body)
 # ------------------------------------------------------------
 
-# Parchment  #F5F0E6
-# Ivory      #FBF8F1
-# Navy       #1F2A44
-# Burgundy   #6B1E2E
-# Antique    #A8883A
-# Black      #000000
 
-
-# ------------------------------------------------------------
 # HOME SCREEN BACKGROUND
-# ------------------------------------------------------------
-
 def style_background_home():
 
     st.markdown("""
         <style>
 
+            /* Main Background - Parchment */
             .stApp {
                 background: #F5F0E6 !important;
             }
 
-            /* Student Card */
+            /* Student Card - Aged Ivory with Navy Rule */
             .stApp div[data-testid="stColumn"]:nth-child(1) {
                 background-color: #FBF8F1 !important;
                 padding: 2.5rem !important;
                 border-radius: 4px !important;
                 border: 1px solid #C9BFA6 !important;
                 border-top: 4px solid #1F2A44 !important;
-                box-shadow: 0 2px 0 #E4DCC8,
-                            0 8px 18px rgba(43, 38, 32, 0.08);
+                box-shadow: 0 2px 0 #E4DCC8, 0 8px 18px rgba(43, 38, 32, 0.08);
             }
 
-            /* Teacher Card */
+            /* Teacher Card - Aged Ivory with Burgundy Rule */
             .stApp div[data-testid="stColumn"]:nth-child(2) {
                 background-color: #FBF8F1 !important;
                 padding: 2.5rem !important;
                 border-radius: 4px !important;
                 border: 1px solid #C9BFA6 !important;
                 border-top: 4px solid #6B1E2E !important;
-                box-shadow: 0 2px 0 #E4DCC8,
-                            0 8px 18px rgba(43, 38, 32, 0.08);
-            }
-
-            /* Mobile Home Cards */
-            @media (max-width: 768px) {
-
-                .stApp div[data-testid="stColumn"]:nth-child(1),
-                .stApp div[data-testid="stColumn"]:nth-child(2) {
-                    padding: 1.2rem !important;
-                }
-
+                box-shadow: 0 2px 0 #E4DCC8, 0 8px 18px rgba(43, 38, 32, 0.08);
             }
 
         </style>
     """, unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------
 # DASHBOARD BACKGROUND
-# ------------------------------------------------------------
-
 def style_background_dashboard():
 
     st.markdown("""
@@ -80,71 +61,50 @@ def style_background_dashboard():
     """, unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------
 # BASE LAYOUT
-# ------------------------------------------------------------
-
 def style_base_layout():
 
     st.markdown("""
         <style>
 
             @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
-
             @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap');
-
             @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
-
 
             /* Hide Streamlit Top Bar */
 
-            #MainMenu,
-            footer,
-            header {
+            #MainMenu, footer, header {
                 visibility: hidden;
             }
 
-
-            /* Main Container */
-
             .block-container {
-                width: 100% !important;
-                max-width: 1200px !important;
                 padding-top: 1.5rem !important;
-                padding-left: 2rem !important;
-                padding-right: 2rem !important;
-                padding-bottom: 2rem !important;
             }
 
-
-            /* Headings */
+            /* Headings - classical serif, black */
 
             h1 {
                 font-family: 'Playfair Display', Georgia, serif !important;
-                font-size: clamp(1.8rem, 5vw, 3.5rem) !important;
-                line-height: 1.15 !important;
+                font-size: 3.5rem !important;
+                line-height: 1.1 !important;
                 margin-bottom: 0rem !important;
                 color: #000000 !important;
-                overflow-wrap: anywhere;
             }
 
             h2 {
                 font-family: 'Playfair Display', Georgia, serif !important;
-                font-size: clamp(1.4rem, 3.5vw, 2rem) !important;
-                line-height: 1.2 !important;
+                font-size: 2rem !important;
+                line-height: 1.1 !important;
                 margin-bottom: 0rem !important;
                 color: #000000 !important;
-                overflow-wrap: anywhere;
             }
 
             h3, h4 {
                 font-family: 'Cormorant Garamond', Georgia, serif !important;
                 color: #000000 !important;
-                overflow-wrap: anywhere;
             }
 
-
-            /* Body Text */
+            /* Body text - classical serif, black */
 
             p, li, label, .stMarkdown {
                 font-family: 'EB Garamond', Georgia, serif !important;
@@ -153,17 +113,7 @@ def style_base_layout():
                 color: #000000 !important;
             }
 
-
-            /* Images */
-
-            img {
-                max-width: 100%;
-                height: auto;
-                object-fit: contain;
-            }
-
-
-            /* Buttons */
+            /* Primary Button - Navy */
 
             button[kind="primary"] {
                 font-family: 'EB Garamond', Georgia, serif !important;
@@ -177,6 +127,8 @@ def style_base_layout():
                 transition: background-color 0.25s ease-in-out !important;
             }
 
+            /* Secondary Button - Burgundy */
+
             button[kind="secondary"] {
                 font-family: 'EB Garamond', Georgia, serif !important;
                 font-size: 1.1rem !important;
@@ -189,6 +141,8 @@ def style_base_layout():
                 transition: background-color 0.25s ease-in-out !important;
             }
 
+            /* Tertiary Button - Outlined Navy */
+
             button[kind="tertiary"] {
                 font-family: 'EB Garamond', Georgia, serif !important;
                 font-size: 1.1rem !important;
@@ -199,7 +153,6 @@ def style_base_layout():
                 padding: 10px 24px !important;
                 border: 1px solid #1F2A44 !important;
             }
-
 
             /* Button Hover */
 
@@ -215,8 +168,7 @@ def style_base_layout():
                 background-color: #EDE6D3 !important;
             }
 
-
-            /* Button Text */
+            /* Keep button text readable */
 
             button[kind="primary"] *,
             button[kind="secondary"] * {
@@ -229,50 +181,55 @@ def style_base_layout():
 
 
             /* ==========================================
-               NOTIFICATIONS
+               STREAMLIT NOTIFICATION STYLING
+               DARK BACKGROUND + WHITE FONT
             ========================================== */
 
-            /* SUCCESS */
+            /* SUCCESS - DARK GREEN */
 
             div[data-testid="stAlert"]:has(svg[data-testid="stIconSuccess"]),
             div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) {
                 background: #205C2C !important;
+                background-color: #205C2C !important;
                 border: 2px solid #A8883A !important;
                 border-radius: 6px !important;
             }
 
 
-            /* ERROR */
+            /* ERROR - DARK BURGUNDY */
 
             div[data-testid="stAlert"]:has(svg[data-testid="stIconError"]),
             div[data-testid="stAlert"]:has([data-testid="stIconError"]) {
                 background: #6B1E2E !important;
+                background-color: #6B1E2E !important;
                 border: 2px solid #A8883A !important;
                 border-radius: 6px !important;
             }
 
 
-            /* WARNING */
+            /* WARNING - DARK GOLD */
 
             div[data-testid="stAlert"]:has(svg[data-testid="stIconWarning"]),
             div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) {
                 background: #765515 !important;
+                background-color: #765515 !important;
                 border: 2px solid #A8883A !important;
                 border-radius: 6px !important;
             }
 
 
-            /* INFO */
+            /* INFO - DARK NAVY */
 
             div[data-testid="stAlert"]:has(svg[data-testid="stIconInfo"]),
             div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) {
                 background: #1F2A44 !important;
+                background-color: #1F2A44 !important;
                 border: 2px solid #A8883A !important;
                 border-radius: 6px !important;
             }
 
 
-            /* Notification Text */
+            /* FORCE ALL NOTIFICATION TEXT TO WHITE */
 
             div[data-testid="stAlert"] p,
             div[data-testid="stAlert"] span,
@@ -282,165 +239,51 @@ def style_base_layout():
             div[data-testid="stAlert"] strong,
             div[role="alert"] p,
             div[role="alert"] span {
-
                 color: #FFFFFF !important;
                 font-family: 'EB Garamond', Georgia, serif !important;
                 font-weight: 600 !important;
-
             }
 
 
-            /* Notification Icons */
+            /* NOTIFICATION ICONS - WHITE */
 
             div[data-testid="stAlert"] svg,
             div[data-testid="stAlert"] svg path {
-
                 color: #FFFFFF !important;
                 fill: #FFFFFF !important;
                 stroke: #FFFFFF !important;
-
             }
 
 
-            /* Toast */
+            /* TOAST NOTIFICATIONS */
 
             div[data-testid="stToast"] {
-
                 background: #1F2A44 !important;
                 border: 2px solid #A8883A !important;
                 border-radius: 6px !important;
-
             }
 
             div[data-testid="stToast"] * {
                 color: #FFFFFF !important;
             }
 
-
-            /* ==========================================
-               TABLE RESPONSIVENESS
-            ========================================== */
-
-            [data-testid="stDataFrame"] {
-                max-width: 100%;
-            }
-
-
-            /* ==========================================
-               MOBILE RESPONSIVENESS
-            ========================================== */
-
-            @media screen and (max-width: 768px) {
-
-                .block-container {
-                    padding-top: 1rem !important;
-                    padding-left: 0.8rem !important;
-                    padding-right: 0.8rem !important;
-                    padding-bottom: 1.5rem !important;
-                }
-
-                h1 {
-                    font-size: 1.8rem !important;
-                }
-
-                h2 {
-                    font-size: 1.45rem !important;
-                }
-
-                h3 {
-                    font-size: 1.2rem !important;
-                }
-
-                p, li, label, .stMarkdown {
-                    font-size: 1rem;
-                    line-height: 1.5;
-                }
-
-                /* Stack columns vertically on mobile */
-
-                div[data-testid="stHorizontalBlock"] {
-                    flex-wrap: wrap !important;
-                    gap: 0.8rem !important;
-                }
-
-                div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-                    min-width: 100% !important;
-                    flex: 1 1 100% !important;
-                }
-
-                /* Mobile buttons */
-
-                .stButton button,
-                button[kind="primary"],
-                button[kind="secondary"],
-                button[kind="tertiary"] {
-
-                    width: 100% !important;
-                    min-height: 42px !important;
-                    padding: 8px 12px !important;
-                    font-size: 1rem !important;
-
-                }
-
-                /* Images */
-
-                [data-testid="stImage"] img {
-                    max-width: 100% !important;
-                    height: auto !important;
-                }
-
-                /* Dialogs */
-
-                div[role="dialog"] {
-                    width: 95% !important;
-                    max-width: 95% !important;
-                }
-
-            }
-
-
-            /* SMALL MOBILE */
-
-            @media screen and (max-width: 400px) {
-
-                .block-container {
-                    padding-left: 0.6rem !important;
-                    padding-right: 0.6rem !important;
-                }
-
-                h1 {
-                    font-size: 1.55rem !important;
-                }
-
-                h2 {
-                    font-size: 1.3rem !important;
-                }
-
-            }
-
         </style>
     """, unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------
 # DISPLAY LOGO
-# ------------------------------------------------------------
-
 def display_logo():
+
     st.image("assets/logo.png", width=180)
 
 
-# ------------------------------------------------------------
 # DISPLAY TEACHER IMAGE
-# ------------------------------------------------------------
-
 def display_teacher_image():
+
     st.image("assets/teacher.png", use_container_width=True)
 
 
-# ------------------------------------------------------------
 # DISPLAY STUDENT IMAGE
-# ------------------------------------------------------------
-
 def display_student_image():
+
     st.image("assets/student.png", use_container_width=True)
