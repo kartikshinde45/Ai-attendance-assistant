@@ -1,11 +1,14 @@
-
 import streamlit as st
 import time
 
-from src.ui.base_layout import style_background_dashboard, style_base_layout
+from src.ui.base_layout import (
+    style_background_dashboard,
+    style_base_layout
+)
 
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
+
 from PIL import Image
 import numpy as np
 
@@ -29,12 +32,20 @@ from src.components.dialog_enroll import enroll_dialog
 from src.components.subject_card import subject_card
 
 
+# ==========================================
+# STUDENT DASHBOARD
+# ==========================================
+
 def student_dashboard():
 
     student_data = st.session_state.student_data
     student_id = student_data['student_id']
 
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(
+        2,
+        vertical_alignment='center',
+        gap='xxlarge'
+    )
 
     with c1:
         header_dashboard()
@@ -49,7 +60,10 @@ def student_dashboard():
             shortcut="control+backspace"
         ):
             st.session_state['is_logged_in'] = False
+            st.session_state['show_registration'] = False
+
             del st.session_state.student_data
+
             st.rerun()
 
     st.space()
@@ -60,7 +74,11 @@ def student_dashboard():
         st.header('Your Enrolled Subjects')
 
     with c2:
-        if st.button('Enroll in Subject', type='primary', width='stretch'):
+        if st.button(
+            'Enroll in Subject',
+            type='primary',
+            width='stretch'
+        ):
             enroll_dialog()
 
     st.divider()
@@ -73,6 +91,7 @@ def student_dashboard():
     stats_map = {}
 
     for log in logs:
+
         sid = log['subject_id']
 
         if sid not in stats_map:
@@ -100,6 +119,7 @@ def student_dashboard():
         )
 
         def unenroll_button(subject_id, subject_name):
+
             if st.button(
                 "Unenroll from this course",
                 type='tertiary',
@@ -107,7 +127,10 @@ def student_dashboard():
                 icon=':material/delete_forever:',
                 key=f"unenroll_{subject_id}"
             ):
-                unenroll_student_to_subject(student_id, subject_id)
+                unenroll_student_to_subject(
+                    student_id,
+                    subject_id
+                )
 
                 st.toast(
                     f"Unenrolled from {subject_name} successfully!"
@@ -131,22 +154,205 @@ def student_dashboard():
                     unenroll_button(sid, name)
             )
 
+    footer_dashboard()
+
+
+# ==========================================
+# NEW STUDENT REGISTRATION
+# ==========================================
+
+def student_registration():
+
+    st.header(
+        'Register New Student',
+        text_alignment='center'
+    )
+
+    if st.button(
+        "Back to Student Login",
+        key="back_to_student_login"
+    ):
+        st.session_state.show_registration = False
+        st.rerun()
+
+    st.divider()
+
+    with st.container(border=True):
+
+        st.subheader("Student Details")
+
+        new_name = st.text_input(
+            "Enter your full name",
+            placeholder="Enter student name",
+            key="register_student_name"
+        )
+
+        st.divider()
+
+        # Face enrollment
+        st.subheader("Face Enrollment")
+
+        st.info(
+            "Position your face clearly in the center "
+            "and capture a photo."
+        )
+
+        registration_photo = st.camera_input(
+            "Capture your registration photo",
+            key="registration_camera"
+        )
+
+        st.divider()
+
+        # Optional voice enrollment
+        st.subheader("Voice Enrollment (Optional)")
+
+        st.info(
+            "Record your voice to enable voice-based attendance."
+        )
+
+        audio_data = st.audio_input(
+            "Record a short phrase: I am present.",
+            key="registration_audio"
+        )
+
+        st.space()
+
+        # Create account
+        if st.button(
+            "Create Account",
+            type="primary",
+            width="stretch",
+            key="create_student_account"
+        ):
+
+            if not new_name.strip():
+                st.warning("Please enter your full name.")
+                return
+
+            if registration_photo is None:
+                st.warning("Please capture your face photo.")
+                return
+
+            try:
+
+                with st.spinner("Creating student profile..."):
+
+                    # Convert photo into an RGB array
+                    img = np.array(
+                        Image.open(
+                            registration_photo
+                        ).convert("RGB")
+                    )
+
+                    # Extract face embeddings
+                    encodings = get_face_embeddings(img)
+
+                    if encodings is None or len(encodings) == 0:
+                        st.error(
+                            "Face not detected. "
+                            "Please capture another photo."
+                        )
+                        return
+
+                    if len(encodings) > 1:
+                        st.warning(
+                            "Multiple faces detected. "
+                            "Only one face is allowed."
+                        )
+                        return
+
+                    face_emb = encodings[0].tolist()
+                    voice_emb = None
+
+                    # Extract voice embedding if recorded
+                    if audio_data is not None:
+
+                        voice_emb = get_voice_embedding(
+                            audio_data.getvalue()
+                        )
+
+                        # Convert NumPy data for Supabase JSON storage
+                        if isinstance(voice_emb, np.ndarray):
+                            voice_emb = voice_emb.tolist()
+
+                    # Save student in Supabase
+                    response_data = create_student(
+                        new_name.strip(),
+                        face_embedding=face_emb,
+                        voice_embedding=voice_emb
+                    )
+
+                    if not response_data:
+                        st.error(
+                            "Unable to save student profile. "
+                            "Please try again."
+                        )
+                        return
+
+                    # Get the newly created student record
+                    student = response_data[0]
+
+                    # Update the face classifier
+                    try:
+                        train_classifier()
+
+                    except Exception as e:
+                        st.warning(
+                            "Your profile was saved, but the "
+                            "face classifier could not be updated."
+                        )
+                        st.error(str(e))
+                        return
+
+                    # Save student session
+                    st.session_state.is_logged_in = True
+                    st.session_state.user_role = 'student'
+                    st.session_state.student_data = student
+                    st.session_state.show_registration = False
+
+                    st.toast(
+                        f"Profile created successfully! "
+                        f"Welcome {new_name.strip()}!"
+                    )
+
+                    time.sleep(1)
+                    st.rerun()
+
+            except Exception as e:
+                st.error(f"Registration failed: {e}")
+
+
+# ==========================================
+# STUDENT LOGIN SCREEN
+# ==========================================
 
 def student_screen():
 
     style_background_dashboard()
     style_base_layout()
 
+    # Open dashboard if student is logged in
     if "student_data" in st.session_state:
         student_dashboard()
         return
 
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    # Initialize registration state
+    if "show_registration" not in st.session_state:
+        st.session_state.show_registration = False
+
+    # Header
+    c1, c2 = st.columns(
+        2,
+        vertical_alignment='center',
+        gap='xxlarge'
+    )
 
     with c1:
         header_dashboard()
 
     with c2:
+
         if st.button(
             "Go Back To Home",
             type='secondary',
@@ -154,39 +360,66 @@ def student_screen():
             shortcut="control+backspace"
         ):
             st.session_state['login_type'] = None
+            st.session_state.show_registration = False
             st.rerun()
 
-    st.header('Login Using FaceID', text_alignment='center')
+    # Open registration page
+    if st.session_state.show_registration:
+
+        student_registration()
+        footer_dashboard()
+        return
+
+    # Existing student login
+    st.header(
+        'Login Using FaceID',
+        text_alignment='center'
+    )
+
+    # New student registration button
+    if st.button(
+        "New Student? Register Here",
+        type="primary",
+        width="stretch",
+        key="new_student_register"
+    ):
+        st.session_state.show_registration = True
+        st.rerun()
 
     st.space()
-    st.space()
 
-    show_registration = False
-
+    # FaceID camera
     photo_source = st.camera_input(
-        "Position your face in the center"
+        "Position your face in the center",
+        key="student_login_camera"
     )
 
     if photo_source is not None:
 
-        img = np.array(
-            Image.open(photo_source).convert("RGB")
-        )
+        try:
 
-        with st.spinner('AI is scanning..'):
+            img = np.array(
+                Image.open(photo_source).convert("RGB")
+            )
 
-            detected, all_ids, num_faces = predict_attendance(img)
+            with st.spinner('AI is scanning..'):
 
-            if num_faces == 0:
-                st.warning('Face not found!')
+                detected, all_ids, num_faces = (
+                    predict_attendance(img)
+                )
 
-            elif num_faces > 1:
-                st.warning('Multiple faces found')
+                if num_faces == 0:
 
-            else:
-                if detected:
+                    st.warning('Face not found!')
+
+                elif num_faces > 1:
+
+                    st.warning('Multiple faces found.')
+
+                elif detected:
 
                     student_id = list(detected.keys())[0]
+
                     all_students = get_all_students()
 
                     student = next(
@@ -203,95 +436,28 @@ def student_screen():
                         st.session_state.user_role = 'student'
                         st.session_state.student_data = student
 
-                        st.toast(f"Welcome Back {student['name']}")
+                        st.toast(
+                            f"Welcome Back {student['name']}"
+                        )
+
                         time.sleep(1)
                         st.rerun()
 
                     else:
-                        st.info(
-                            'Face not recognized! You might be a new student!'
+
+                        st.warning(
+                            "Student profile not found."
                         )
-                        show_registration = True
 
                 else:
+
                     st.warning(
-                        'Face detected, but student could not be identified!'
-                    )
-                    show_registration = True
-
-        # Student registration
-        if show_registration:
-
-            with st.container(border=True):
-
-                st.header('Register new Profile')
-
-                new_name = st.text_input(
-                    "Enter your name",
-                    placeholder='E.g. Kartik Shinde'
-                )
-
-                st.subheader('Optional: Voice Enrollment')
-
-                st.info(
-                    "Enroll your voice for voice-only attendance"
-                )
-
-                audio_data = None
-
-                try:
-                    audio_data = st.audio_input(
-                        'Record a short phrase like I am present, My name is Akash.'
+                        "Face not recognized. "
+                        "If you are a new student, "
+                        "select Register Here."
                     )
 
-                except Exception:
-                    st.error('Audio Data failed!')
-
-                if st.button('Create Account', type='primary'):
-
-                    if new_name:
-
-                        with st.spinner('Creating profile..'):
-
-                            encodings = get_face_embeddings(img)
-
-                            if encodings:
-
-                                face_emb = encodings[0].tolist()
-                                voice_emb = None
-
-                                if audio_data:
-                                    voice_emb = get_voice_embedding(
-                                        audio_data.read()
-                                    )
-
-                                response_data = create_student(
-                                    new_name,
-                                    face_embedding=face_emb,
-                                    voice_embedding=voice_emb
-                                )
-
-                                if response_data:
-
-                                    train_classifier()
-
-                                    st.session_state.is_logged_in = True
-                                    st.session_state.user_role = 'student'
-                                    st.session_state.student_data = response_data[0]
-
-                                    st.toast(
-                                        f'Profile Created! Hi {new_name}!'
-                                    )
-
-                                    time.sleep(1)
-                                    st.rerun()
-
-                            else:
-                                st.error(
-                                    'Couldnt capture your facial features for registration'
-                                )
-
-                    else:
-                        st.warning('Please enter your name!')
+        except Exception as e:
+            st.error(f"Login failed: {e}")
 
     footer_dashboard()
